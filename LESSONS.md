@@ -1530,6 +1530,14 @@ the PE machine field (0xAA64; `validate-release-assets.sh` reads it with
 
 ## Tooling and process
 
+**Debian 12's MinGW accepts `%zu`; the CI runner's no longer does.** In
+December 2026 `ubuntu-latest` was Ubuntu 26.04, and its `x86_64-w64-mingw32-gcc`
+checks `printf` formats against msvcrt, which has no `z` length modifier:
+`make windows WERROR=1` failed on `%zu` in `file_ops.c` while the same commit
+built cleanly in the WSL Debian 12 gate. -> Format sizes as
+`%llu` with an `(unsigned long long)` cast, as the rest of the code does, and
+treat a WSL-only Windows build as a first check, not the last word.
+
 **A source-reading guard can match its own documentation.** Release
 validation reads the updater's asset suffixes as every quoted string starting
 `-setup-win-` or (since the updater installs MSIs) `-msi-win-` in
