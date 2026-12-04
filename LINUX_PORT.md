@@ -141,17 +141,21 @@ needs no `-ldl` for that).
 ## Testing from Windows (WSL)
 
 The maintainer's machine has WSL Debian with `libgtk-3-dev`, GCC and the
-MinGW cross-compiler. To build without polluting the Windows checkout, mirror
-it into the WSL home and build there:
+MinGW cross-compiler. To build without polluting the Windows checkout (and
+without building slowly over `/mnt/d`), keep a clone in the WSL home whose
+origin is the Windows clone, and build a committed branch there:
 
 ```bash
-rsync -a --delete --exclude '*.exe' --exclude dist/ --exclude build/ \
-  /mnt/d/Repos/npad/ ~/.cache/npad-wsl/tree/
-cd ~/.cache/npad-wsl/tree && make test linux-gtk
+git clone /mnt/d/Repos/npad ~/Repos/npad      # once
+cd ~/Repos/npad && git fetch origin && git checkout --detach origin/<branch>
+make test linux-gtk
 ```
 
+The detached checkout means no branch exists only in WSL: commit on Windows,
+then fetch and build.
+
 The unit tests run each suite in its own temporary folder, with `HOME` and
-`XDG_CONFIG_HOME` pointed inside it, so the mirror can sit at any depth and a
+`XDG_CONFIG_HOME` pointed inside it, so the clone can sit at any depth and a
 test run never touches your real `~/.config/npad`. `make test-sanitize` and
 `make test-fuzz` run the suites under ASan and UBSan; under WSL's kernel they
 need ASLR off for the test process, which the Makefile arranges itself
