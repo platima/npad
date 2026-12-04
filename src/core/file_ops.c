@@ -1002,8 +1002,8 @@ static uint8_t *read_all_bytes(const char *filename, size_t *out_size) {
         snprintf(g_last_error, sizeof(g_last_error),
                  "Failed to read '%.300s' completely: it changed while being read", filename);
         NPAD_ERROR_ERROR(NPAD_ERROR_FILE_IO, 0, filename,
-                         "Failed to read complete file: expected %llu bytes, got %zu bytes", size,
-                         total_read);
+                         "Failed to read complete file: expected %llu bytes, got %llu bytes", size,
+                         (unsigned long long) total_read);
         free(content);
         return NULL;
     }
@@ -1913,8 +1913,9 @@ bool file_check_disk_space(const char *path, size_t required_bytes) {
         result = (free_bytes_available.QuadPart >= required_bytes);
         if (!result) {
             snprintf(g_last_error, sizeof(g_last_error),
-                     "Insufficient disk space: %llu bytes available, %zu bytes required",
-                     (unsigned long long) free_bytes_available.QuadPart, required_bytes);
+                     "Insufficient disk space: %llu bytes available, %llu bytes required",
+                     (unsigned long long) free_bytes_available.QuadPart,
+                     (unsigned long long) required_bytes);
         }
     }
     free(wdir);
@@ -1925,8 +1926,8 @@ bool file_check_disk_space(const char *path, size_t required_bytes) {
         result = (available_bytes >= required_bytes);
         if (!result) {
             snprintf(g_last_error, sizeof(g_last_error),
-                     "Insufficient disk space: %llu bytes available, %zu bytes required",
-                     (unsigned long long) available_bytes, required_bytes);
+                     "Insufficient disk space: %llu bytes available, %llu bytes required",
+                     (unsigned long long) available_bytes, (unsigned long long) required_bytes);
         }
     }
 #endif

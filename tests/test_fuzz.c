@@ -1074,7 +1074,7 @@ static void random_version(Buf *b) {
         buf_append_char(b, rng_below(4) ? 'v' : 'V');
     int parts = 1 + (int) rng_below(3);
     for (int i = 0; i < parts; i++) {
-        char num[16];
+        char num[24]; // room for any unsigned long, so -Wformat-truncation has nothing to flag
         snprintf(num, sizeof num, "%lu", (unsigned long) rng_below(rng_below(3) ? 4 : 40));
         if (i)
             buf_append_char(b, '.');
