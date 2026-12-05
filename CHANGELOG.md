@@ -786,6 +786,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every stub backend has all the functions the shared code needs.
   `build-installers.ps1` requires WiX 6 (CI's 6.0.2) and says how to install
   it. Wide format strings use `%ls` and `%hs` throughout.
+- **Two tools for looking at the UI without the desktop** (CONTRIBUTING.md).
+  `make dialog-preview` builds `dialog-preview.exe`, which saves npad's Win32
+  dialogs and Preferences pages as PNGs straight from the resources, with no
+  npad code, settings or focus change; CI builds it so it keeps working.
+  `scripts/broadway-run.sh` runs the Linux build in a browser tab under GTK's
+  Broadway backend with a throwaway profile, its own session bus and a time
+  limit, and refuses a display someone else is using.
 
 ## [0.35.0] - 2026-10-17
 

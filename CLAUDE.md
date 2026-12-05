@@ -36,6 +36,12 @@ npad is a lightweight, cross-platform text editor inspired by classic Windows No
   run `test_assoc_win32.exe` outside CI or a VM (it writes the registry and
   needs `NPAD_ALLOW_REGISTRY_TESTS=1`)
 
+**Looking at the UI without the desktop** (details in CONTRIBUTING.md):
+- `make dialog-preview` - `dialog-preview.exe <outdir> <ids...>` saves Win32
+  dialog templates as PNGs off-screen (no npad code, settings or focus change)
+- `scripts/broadway-run.sh [display] [seconds] [instances] [-- args]` - runs
+  `npad-linux` under Broadway with a throwaway profile; exits by itself
+
 **Installers (Windows-only build step):**
 - `pwsh installer/build-installers.ps1` - builds `dist/npad-v<v>-setup-win-x64.exe`
   (Inno Setup, interactive) and `dist/npad-v<v>-msi-win-x64.msi` (WiX, silent). Requires
