@@ -210,34 +210,36 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+    # Not assets/: that is the repository's own icon folder, and its PNGs
+    # would be counted (and uploaded) as release assets (LESSONS.md)
     - name: Download the Windows deliverables
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: npad-installers
-        path: assets
+        path: release-assets
 
     - name: Download the Linux packages
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         pattern: npad-linux-packages-release-*
         merge-multiple: true
-        path: assets
+        path: release-assets
 
     - name: Validate the deliverables
       run: |
-        ls -la assets
-        sh scripts/validate-release-assets.sh assets "$VERSION"
+        ls -la release-assets
+        sh scripts/validate-release-assets.sh release-assets "$VERSION"
 
     # One line per asset, from each asset's own .sha256; fails if any asset
     # lacks one, rather than silently leaving it out
     - name: Write CHECKSUMS.txt
       run: |
-        sh scripts/ci-checksums.sh write assets "$VERSION" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > CHECKSUMS.txt
-        mv CHECKSUMS.txt assets/
-        cat assets/CHECKSUMS.txt
+        sh scripts/ci-checksums.sh write release-assets "$VERSION" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > CHECKSUMS.txt
+        mv CHECKSUMS.txt release-assets/
+        cat release-assets/CHECKSUMS.txt
 
     - name: Upload everything to the draft
-      run: gh release upload "$VERSION" assets/* --repo "$GITHUB_REPOSITORY" --clobber
+      run: gh release upload "$VERSION" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
 
     # Every page of the asset listing (the API's default page is 30, and a
     # release has more assets than that)
@@ -245,7 +247,7 @@ jobs:
       run: |
         set -eu
         sh scripts/ci-release.sh download "$VERSION" attached
-        (cd assets && ls) > uploaded.txt
+        (cd release-assets && ls) > uploaded.txt
         (cd attached && ls) > attached.txt
         if ! diff -u uploaded.txt attached.txt; then
           echo "ERROR: the draft's assets are not exactly the ones uploaded (stray assets from an earlier attempt?)"
@@ -296,30 +298,30 @@ jobs:
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: npad-installers
-        path: assets
+        path: release-assets
 
     - name: Download the dry run's Linux packages
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         pattern: npad-linux-packages-release-*
         merge-multiple: true
-        path: assets
+        path: release-assets
 
     - name: Validate release assets
       run: |
         set -eu
-        ls -la assets
-        sh scripts/validate-release-assets.sh assets "$VERSION"
-        sh scripts/ci-checksums.sh write assets "$VERSION" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > CHECKSUMS.txt
-        mv CHECKSUMS.txt assets/
-        cat assets/CHECKSUMS.txt
-        sh scripts/ci-checksums.sh verify assets
+        ls -la release-assets
+        sh scripts/validate-release-assets.sh release-assets "$VERSION"
+        sh scripts/ci-checksums.sh write release-assets "$VERSION" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > CHECKSUMS.txt
+        mv CHECKSUMS.txt release-assets/
+        cat release-assets/CHECKSUMS.txt
+        sh scripts/ci-checksums.sh verify release-assets
 
     - name: Keep the dry run's CHECKSUMS.txt
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: npad-dry-run-checksums
-        path: assets/CHECKSUMS.txt
+        path: release-assets/CHECKSUMS.txt
         if-no-files-found: error
         retention-days: 7
 

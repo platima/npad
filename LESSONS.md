@@ -1542,6 +1542,15 @@ the PE machine field (0xAA64; `validate-release-assets.sh` reads it with
 
 ## Tooling and process
 
+**A job that checks out the repository shares its folder names.** The
+release's `attach-assets` job downloaded the build artifacts into `assets/`
+after a checkout, and `assets/` is the repository's icon folder, so
+`icon_v1.1.png` and friends sat among the release files: the checksum step
+failed on them (v0.36.0-rc4's draft stopped there; without that check they
+would have been uploaded). The dry run had the same flaw, so no rehearsal
+could have caught it. -> Download into a folder the repository does not use
+(`release-assets/`), and check new paths against `git ls-files`.
+
 **Debian 12's MinGW accepts `%zu`; the CI runner's no longer does.** In
 December 2026 `ubuntu-latest` was Ubuntu 26.04, and its `x86_64-w64-mingw32-gcc`
 checks `printf` formats against msvcrt, which has no `z` length modifier:
